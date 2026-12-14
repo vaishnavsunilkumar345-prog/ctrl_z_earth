@@ -9,6 +9,9 @@ import ImpactReportModal from '@/components/ImpactReportModal';
 import ButterflyModal from '@/components/ButterflyModal';
 import GlowCursor from '@/components/GlowCursor';
 import { INVENTIONS, type Era, type Invention } from '@/data/inventions';
+import { HISTORICAL_EVENTS } from '@/data/historicalEvents';
+
+type Catalog = 'Inventions' | 'Historical Events';
 
 function useViewportSize() {
   const [size, setSize] = useState({ width: window.innerWidth, height: window.innerHeight });
@@ -42,10 +45,20 @@ export default function App() {
   const [butterflyOpen, setButterflyOpen] = useState(false);
   const [isRandomized, setIsRandomized] = useState(false);
   const [activeEra, setActiveEra] = useState<Era | 'All'>('All');
+  const [activeCatalog, setActiveCatalog] = useState<Catalog>('Inventions');
+
+  const activeItems = activeCatalog === 'Inventions' ? INVENTIONS : HISTORICAL_EVENTS;
+
+  useEffect(() => {
+    document.title =
+      activeCatalog === 'Inventions'
+        ? 'Ctrl Z Earth Invention Simulator'
+        : 'Ctrl Z Earth Historical Event Simulator';
+  }, [activeCatalog]);
 
   const selectedInvention = useMemo(
-    () => INVENTIONS.find((i) => i.id === selectedId) ?? null,
-    [selectedId]
+    () => activeItems.find((i) => i.id === selectedId) ?? null,
+    [activeItems, selectedId]
   );
 
   const flyTo = useCallback((inv: Invention) => {
@@ -84,7 +97,7 @@ export default function App() {
   }, []);
 
   const handleRandomize = useCallback(() => {
-    const pool = [...INVENTIONS];
+    const pool = [...activeItems];
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -96,7 +109,7 @@ export default function App() {
     flyTo(picked[0]);
     setIsRandomized(true);
     if (!butterflyOpen) setReportOpen(true);
-  }, [flyTo, butterflyOpen]);
+  }, [activeItems, flyTo, butterflyOpen]);
 
   const handleResetAll = useCallback(() => {
     setUndoneIds(new Set());
@@ -137,13 +150,13 @@ export default function App() {
   }, []);
 
   const filteredInventions = useMemo(
-    () => (activeEra === 'All' ? INVENTIONS : INVENTIONS.filter((inv) => inv.era === activeEra)),
-    [activeEra]
+    () => (activeEra === 'All' ? activeItems : activeItems.filter((inv) => inv.era === activeEra)),
+    [activeEra, activeItems]
   );
 
   const undoneInventions = useMemo(
-    () => INVENTIONS.filter((inv) => undoneIds.has(inv.id)),
-    [undoneIds]
+    () => activeItems.filter((inv) => undoneIds.has(inv.id)),
+    [activeItems, undoneIds]
   );
 
   const points: GlobePoint[] = useMemo(
@@ -226,7 +239,16 @@ export default function App() {
       />
 
       <SearchHeader
-        inventions={INVENTIONS}
+        inventions={activeItems}
+        catalog={activeCatalog}
+        onCatalogChange={(catalog) => {
+          setActiveCatalog(catalog);
+          setSelectedId(null);
+          setUndoneIds(new Set());
+          setReportOpen(false);
+          setButterflyOpen(false);
+          setActiveEra('All');
+        }}
         undoneIds={undoneIds}
         selectedId={selectedId}
         activeEra={activeEra}
@@ -242,6 +264,7 @@ export default function App() {
 
       <InventionInspector
         invention={selectedInvention}
+        itemLabel={activeCatalog === 'Inventions' ? 'INVENTION' : 'HISTORICAL EVENT'}
         isUndone={selectedInvention ? undoneIds.has(selectedInvention.id) : false}
         onToggleUndo={handleToggleUndo}
         onClose={handleCloseInspector}

@@ -15,6 +15,8 @@ import GlassSurface from '@/components/GlassSurface';
 
 interface SearchHeaderProps {
   inventions: Invention[];
+  catalog: 'Inventions' | 'Historical Events';
+  onCatalogChange: (catalog: 'Inventions' | 'Historical Events') => void;
   undoneIds: Set<string>;
   selectedId: string | null;
   activeEra: Era | 'All';
@@ -30,6 +32,8 @@ interface SearchHeaderProps {
 
 function SearchHeader({
   inventions,
+  catalog,
+  onCatalogChange,
   undoneIds,
   selectedId,
   activeEra,
@@ -139,7 +143,9 @@ function SearchHeader({
                     CTRL+Z EARTH
                   </p>
                   <p className="text-[11px] text-slate-400">
-                    Invention Undo &amp; 2026 Impact Simulator
+                    {catalog === 'Inventions'
+                      ? 'Invention Undo & 2026 Impact Simulator'
+                      : 'Historical Event Undo & 2026 Impact Simulator'}
                   </p>
                 </div>
               </div>
@@ -154,7 +160,9 @@ function SearchHeader({
                     setOpen(true);
                   }}
                   onFocus={() => setOpen(true)}
-                  placeholder="Search invention, year, city, or domain..."
+                  placeholder={catalog === 'Inventions'
+                    ? 'Search invention, year, city, or domain...'
+                    : 'Search event, year, city, or domain...'}
                   className="w-full rounded-xl border border-white/10 bg-white/5 py-2 pl-9 pr-9 text-sm text-slate-100 placeholder-slate-500 outline-none transition-all duration-200 focus:border-cyan-400/50 focus:bg-white/[0.08] focus:ring-2 focus:ring-cyan-500/20"
                 />
                 {query && (
@@ -274,6 +282,22 @@ function SearchHeader({
 
             {/* Bottom Row — Era Filter + Full-Width Scrollable Invention Strip */}
             <div className="relative flex items-center gap-1.5 border-t border-white/10 pt-2">
+              <div className="flex shrink-0 rounded-full border border-white/10 bg-white/5 p-0.5">
+                {(['Inventions', 'Historical Events'] as const).map((option) => (
+                  <button
+                    key={option}
+                    onClick={() => onCatalogChange(option)}
+                    className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider transition-colors ${
+                      catalog === option
+                        ? 'bg-cyan-500/25 text-cyan-200'
+                        : 'text-slate-500 hover:text-slate-200'
+                    }`}
+                  >
+                    {option === 'Historical Events' ? 'Events' : option}
+                  </button>
+                ))}
+              </div>
+              <span className="h-4 w-px shrink-0 bg-white/10" aria-hidden />
               <div className="flex shrink-0 items-center gap-1">
                 {(['All', ...ERA_ORDER] as const).map((era) => (
                   <button

@@ -7,6 +7,7 @@ import { useAnimatedMount } from '@/hooks/useAnimatedMount';
 
 interface InventionInspectorProps {
   invention: Invention | null;
+  itemLabel: 'INVENTION' | 'HISTORICAL EVENT';
   isUndone: boolean;
   onToggleUndo: (id: string) => void;
   onClose: () => void;
@@ -15,6 +16,7 @@ interface InventionInspectorProps {
 
 export default function InventionInspector({
   invention,
+  itemLabel,
   isUndone,
   onToggleUndo,
   onClose,
@@ -125,12 +127,12 @@ export default function InventionInspector({
               {isUndone ? (
                 <>
                   <RotateCcw className="h-4 w-4" />
-                  UNDONE — RESTORE INVENTION
+                  UNDONE — RESTORE {itemLabel}
                 </>
               ) : (
                 <>
                   <Undo2 className="h-4 w-4" />
-                  UNDO THIS INVENTION
+                  UNDO THIS {itemLabel}
                 </>
               )}
             </button>
